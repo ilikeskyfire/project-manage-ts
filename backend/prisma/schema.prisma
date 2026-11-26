@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id
+  name        String
+  role        String
+  email       String   @unique
+  avatarColor String
+  createdAt   DateTime @default(now())
+}
+
+model Project {
+  id          String      @id
+  name        String
+  tagline     String
+  description String
+  logo        String?
+  cover       String
+  types       String
+  stacks      String
+  platforms   String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  statuses    TaskStatus[]
+  tasks       Task[]
+  phases      Phase[]
+  milestones  Milestone[]
+  docs        Doc[]
+  devlogs     DevLog[]
+  bugs        Bug[]
+  timeEntries TimeEntry[]
+  activities  Activity[]
+  versions    Version[]
+}
+
+model TaskStatus {
+  id        String  @id
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name      String
+  color     String
+  order     Int
+  isDone    Boolean
+  tasks     Task[]
+
+  @@unique([projectId, name])
+}
+
+model Task {
+  id          String      @id
+  projectId   String
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  statusId    String
+  status      TaskStatus  @relation(fields: [statusId], references: [id], onDelete: Restrict)
+  title       String
+  description String
+  priority    String
+  labels      String
+  dueDate     DateTime?
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  subtasks    SubTask[]
+  timeEntries TimeEntry[]
+  bug         Bug?
+
+  @@index([projectId, statusId])
+  @@index([projectId, dueDate])
+}
+
+model SubTask {
+  id     String @id
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title  String
+  done   Boolean
+  order  Int
+}
+
+model Phase {
+  id           String      @id
+  projectId    String
+  project      Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name         String
+  goalQuestion String
+  startDate    DateTime
+  endDate      DateTime
+  order        Int
+  items        PhaseItem[]
+}
+
+model PhaseItem {
+  id      String @id
+  phaseId String
+  phase   Phase  @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  title   String
+  done    Boolean
+  order   Int
+}
+
+model Milestone {
+  id         String    @id
+  projectId  String
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title      String
+  date       DateTime
+  doneAt     DateTime?
+  doneCount  Int?
+  totalCount Int?
+  order      Int
+  phaseIds   String    @default("[]")
+}
+
+model Doc {
+  id        String   @id
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId, updatedAt])
+}
+
+model DevLog {
+  id         String   @id
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title      String
+  date       DateTime
+  link       String
+  cover      String?
+  content    String
+  relatedIds String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Bug {
+  id          String    @id
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  version     String
+  severity    String
+  status      String
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+  taskId      String?   @unique
+  task        Task?     @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, status])
+}
+
+model TimeEntry {
+  id        String   @id
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  taskId    String?
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  date      DateTime
+  hours     Float
+  note      String
+  createdAt DateTime @default(now())
+
+  @@index([projectId, date])
+}
+
+model Activity {
+  id        String   @id
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  at        DateTime
+
+  @@index([projectId, at])
+}
+
+model Version {
+  id          String    @id
+  projectId   String
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  releaseDate DateTime?
+  status      String
+  createdAt   DateTime  @default(now())
+
+  @@unique([projectId, name])
+}
