@@ -8,7 +8,7 @@ import type { User } from '../../../types/api'
 const user: User = {
   id: 'usr_1',
   name: '林深',
-  role: '制作人',
+  jobTitle: '项目经理',
   email: 'linshen@devhub.local',
   avatarColor: '#E4552B',
 }

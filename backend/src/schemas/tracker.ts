@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 const severity = z.enum(['critical', 'major', 'normal', 'minor'])
-const bugStatus = z.enum(['open', 'resolved'])
+const bugStatus = z.enum(['open', 'in_progress', 'pending_accept', 'resolved'])
 
 export const createBugSchema = z
   .object({
@@ -10,6 +10,7 @@ export const createBugSchema = z
     version: z.string().default(''),
     severity: severity.default('normal'),
     status: bugStatus.default('open'),
+    assigneeId: z.string().nullable().optional(),
   })
   .strict()
 

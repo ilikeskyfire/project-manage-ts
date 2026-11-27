@@ -1,8 +1,8 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { asyncHandler } from '../middleware/asyncHandler'
 import { validate } from '../middleware/validate'
-import { chatWithAi } from '../services/ai.service'
+import { HttpError } from '../middleware/errorHandler'
+import { streamChatWithAi } from '../services/ai.service'
 
 const chatSchema = z
   .object({
@@ -22,8 +22,22 @@ export const aiRouter = Router()
 aiRouter.post(
   '/chat',
   validate({ body: chatSchema }),
-  asyncHandler(async (req, res) => {
-    const reply = await chatWithAi(req.body.messages)
-    res.json({ reply })
-  }),
+  async (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-cache')
+    res.setHeader('Connection', 'keep-alive')
+    res.flushHeaders?.()
+
+    try {
+      for await (const delta of streamChatWithAi(req.body.messages)) {
+        res.write(`data: ${JSON.stringify({ delta })}\n\n`)
+      }
+      res.write('data: [DONE]\n\n')
+      res.end()
+    } catch (e) {
+      const message = e instanceof HttpError ? e.message : 'AI 调用失败'
+      res.write(`data: ${JSON.stringify({ error: message })}\n\n`)
+      res.end()
+    }
+  },
 )

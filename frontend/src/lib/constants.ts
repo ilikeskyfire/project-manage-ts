@@ -37,6 +37,29 @@ export const COVER_GRADIENTS = ['gradient-1', 'gradient-2', 'gradient-3', 'gradi
 
 export const TASK_LABELS = ['前端', '后端', '设计', '测试', '数据', '运维']
 
+// 与 backend/src/lib/permissions.ts 保持一致的项目内角色 → 权限映射
+export const ROLE_PERMISSIONS: Record<string, string[]> = {
+  admin: [
+    'project.view', 'project.manage', 'member.manage', 'phase.manage', 'milestone.manage',
+    'task.manage', 'bug.create', 'bug.verify', 'doc.manage', 'devlog.manage', 'time.manage', 'version.manage',
+  ],
+  developer: [
+    'project.view', 'task.manage', 'bug.create', 'doc.manage', 'devlog.manage', 'time.manage',
+  ],
+  tester: [
+    'project.view', 'task.manage', 'bug.create', 'bug.verify', 'doc.manage', 'devlog.manage', 'time.manage',
+  ],
+  product: [
+    'project.view', 'phase.manage', 'milestone.manage', 'task.manage', 'bug.create',
+    'doc.manage', 'devlog.manage', 'time.manage',
+  ],
+}
+
+export function hasPermission(role: string | null | undefined, permission: string): boolean {
+  if (!role) return false
+  return (ROLE_PERMISSIONS[role] ?? []).includes(permission)
+}
+
 export const TASK_PRIORITIES = [
   { value: 'low', label: '低' },
   { value: 'medium', label: '中' },

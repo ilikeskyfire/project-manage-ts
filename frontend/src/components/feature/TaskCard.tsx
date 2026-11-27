@@ -10,7 +10,7 @@ export function TaskCard({ task, onEdit }: { task: Task; onEdit?: (task: Task) =
 
   return (
     <div
-      className="cursor-pointer rounded-control border border-line bg-surface p-3 shadow-card transition-colors hover:border-primary/40"
+      className="cursor-pointer rounded-control border border-line bg-surface p-3 transition-colors hover:border-primary/40"
       onClick={() => onEdit?.(task)}
     >
       <div className="text-sm text-ink">{task.title}</div>

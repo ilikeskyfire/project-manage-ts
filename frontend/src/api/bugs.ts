@@ -14,6 +14,10 @@ export function createBug(projectId: string, data: unknown): Promise<Bug> {
   return request<Bug>(`/api/projects/${projectId}/bugs`, { method: 'POST', body: JSON.stringify(data) })
 }
 
+export function fetchBug(bugId: string): Promise<Bug> {
+  return request<Bug>(`/api/bugs/${bugId}`)
+}
+
 export function updateBug(bugId: string, data: unknown): Promise<Bug> {
   return request<Bug>(`/api/bugs/${bugId}`, { method: 'PATCH', body: JSON.stringify(data) })
 }

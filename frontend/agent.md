@@ -64,7 +64,7 @@ frontend/
 ```
 VITE_API_BASE=/api
 ```
-开发时由 Vite 把 `/api`、`/uploads` 代理到 `http://localhost:3001`，生产同源直接访问，不写死后端域名。
+开发时由 Vite 把 `/api`、`/uploads` 代理到 `http://localhost:4001`，生产同源直接访问，不写死后端域名。
 
 ```bash
 npm install                 # 根目录执行，安装全部 workspace

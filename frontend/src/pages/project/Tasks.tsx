@@ -144,7 +144,7 @@ export default function Tasks() {
         ))}
       </div>
 
-      <div className="mt-4 flex gap-4 overflow-x-auto pb-4">
+      <div key={`${labels.join(',')}|${search}`} className="mt-4 flex gap-4 overflow-x-auto pb-4 animate-fade-in-up">
         {statuses.map((status) => (
           <Column
             key={status.id}

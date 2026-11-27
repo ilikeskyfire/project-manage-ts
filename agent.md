@@ -3,7 +3,7 @@
 ## 项目介绍
 
 一个面向**通用软件开发团队**的研发项目管理系统，界面与交互参考游戏项目管理系统截图重建。
-采用**前后端分离**架构：React 前端 + Express API 服务，数据落 SQLite（Prisma 管理）。无真实登录，数据库预置一个模拟用户，右上角展示该用户头像与下拉菜单。
+采用**前后端分离**架构：React 前端 + Express API 服务，数据落 SQLite（Prisma 管理）。无真实登录（多用户模拟切换），右上角展示当前用户头像、身份切换与消息通知；项目内支持角色权限（管理员/开发/测试/产品），后端鉴权、无权限返回 403。
 
 > 实现细节分三篇子文档：[frontend/agent.md](frontend/agent.md)（页面规格、数据层、最终效果）、[backend/agent.md](backend/agent.md)（数据库、API 规格、业务规则）、[test/agent.md](test/agent.md)（TDD 流程、测试用例与黄金数据、每功能自测 checklist）。本文只保留总览、范围与跨端约定。
 
@@ -25,11 +25,11 @@
 8. **文档 `/p/:id/docs`**：文档列表 + 搜索、新建文档、Markdown 编辑与预览切换、自动保存、最后编辑时间。
 9. **Bug 追踪 `/p/:id/bugs`**：状态筛选（全部 / 致命 / 严重 / 一般 / 轻微）、统计卡、Bug 搜索、记录 Bug（标题、描述、复现步骤、版本号、严重度、状态）、状态切换、CSV 导出、删除确认。
 10. **开发日志 `/p/:id/devlogs`**：日志列表 + 搜索、新建日志、标题、日期、演示/验收链接、封面图、Markdown 正文、自动保存、关联任务或文档。
-11. **AI 助手**：右侧抽屉，快捷指令气泡 + 本地预置回复 + “人工审核”开关；纯前端模拟，不接模型、不发起额外请求。
+11. **AI 助手**：右侧抽屉，项目数据上下文 + 快捷指令，后端代理调用 DeepSeek（可选，需配置 DEEPSEEK_API_KEY）。
 12. **全局**：侧栏项目卡片与切换、侧栏搜索（Ctrl/Cmd + K 唤起，跨任务/文档/Bug/日志查询）、浅色米白主题、响应式适配 1024–1920px。
 
 ### 明确不做
-- 真实注册/登录、JWT、权限与角色管理、多人实时协作。
+- 真实注册/登录、JWT、多人实时协作。
 - 截图之外的模块（游戏专属的设定集/角色/地点/阵营/载具/物品/任务线/场景对白/关系图/地图设计）一律不实现。
 - 第三方集成、消息推送、支付、云存储（图片落本地磁盘）。
 - 除 SQLite 外的数据库、微服务拆分、Docker 部署脚本。
@@ -42,7 +42,7 @@
 npm install                 # 安装全部 workspace 依赖
 npm run dev                 # 并行启动前后端（concurrently）
 npm run dev:frontend        # 仅启动前端 Vite（5173）
-npm run dev:backend         # 仅启动后端 tsx watch（3001）
+npm run dev:backend         # 仅启动后端 tsx watch（4001）
 
 npm run build               # 类型检查 + 构建前端 + 后端产物
 npm run typecheck           # 三个包分别 tsc --noEmit
@@ -64,7 +64,7 @@ npm run db:studio           # 打开 Prisma Studio 查看 SQLite
 | 层 | 方案 |
 | --- | --- |
 | 前端框架 | React 19 + TypeScript |
-| 前端构建 | Vite（`server.proxy` 将 `/api`、`/uploads` 转发到 3001） |
+| 前端构建 | Vite（`server.proxy` 将 `/api`、`/uploads` 转发到 4001） |
 | 样式 | Tailwind CSS 4（`@tailwindcss/vite`，设计令牌写在 `@theme`） |
 | 路由 | react-router-dom 7（`createBrowserRouter`） |
 | 服务端状态 | @tanstack/react-query + 统一 fetch 封装 |
@@ -104,7 +104,7 @@ npm run db:studio           # 打开 Prisma Studio 查看 SQLite
 │   │   ├── migrations/
 │   │   └── seed.ts
 │   ├── uploads/                 # 上传的 Logo / 封面（git 忽略）
-│   ├── .env                     # DATABASE_URL="file:./dev.db"、PORT=3001
+│   ├── .env                     # DATABASE_URL="file:./dev.db"、PORT=4001
 │   └── src/
 │       ├── index.ts             # 启动监听、静态托管
 │       ├── app.ts               # express 实例、中间件、路由挂载
@@ -180,7 +180,7 @@ npm run db:studio           # 打开 Prisma Studio 查看 SQLite
 - seed：一个模拟用户 + 2 个项目（含阶段、里程碑、状态列、任务、Bug、文档、开发日志、近两周工时），所有日期以“今天”为基准相对生成，保证日历与“7 天内到期”始终有内容。
 
 ### 开发与部署形态
-- 开发：`frontend` 5173，`backend` 3001，Vite 代理 `/api` 与 `/uploads`；后端 CORS 仅允许 `http://localhost:5173`。
+- 开发：`frontend` 5173，`backend` 4001，Vite 代理 `/api` 与 `/uploads`；后端 CORS 仅允许 `http://localhost:5173`。
 - 生产：`npm run build` 生成 `frontend/dist`，Express 静态托管该目录并做 SPA fallback（非 `/api` 路径回 `index.html`）。
 
 ## 工程基线（非功能性要求）

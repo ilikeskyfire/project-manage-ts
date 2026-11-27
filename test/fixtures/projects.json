@@ -9,6 +9,7 @@
     "types": ["web"],
     "stacks": ["react", "node"],
     "platforms": ["web"],
+    "ownerId": "usr_1",
     "createdAt": "2026-10-01T09:00:00.000Z",
     "updatedAt": "2026-11-26T03:00:00.000Z"
   },
@@ -22,6 +23,7 @@
     "types": ["mobile"],
     "stacks": ["flutter"],
     "platforms": ["ios", "android"],
+    "ownerId": "usr_1",
     "createdAt": "2026-11-01T09:00:00.000Z",
     "updatedAt": "2026-11-25T02:00:00.000Z"
   }

@@ -22,6 +22,7 @@ describe('POST /api/dev/reset', () => {
         types: '["web"]',
         stacks: '["react"]',
         platforms: '["web"]',
+        ownerId: 'usr_1',
       },
     })
 

@@ -106,7 +106,7 @@ export async function exportProject(projectId: string): Promise<ExportData> {
   }
 }
 
-export async function importProject(data: ExportData) {
+export async function importProject(data: ExportData, ownerId: string) {
   const newProjectId = genId('prj')
 
   const project = await prisma.$transaction(async (tx) => {
@@ -121,7 +121,11 @@ export async function importProject(data: ExportData) {
         types: encodeArray(data.project.types),
         stacks: encodeArray(data.project.stacks),
         platforms: encodeArray(data.project.platforms),
+        ownerId,
       },
+    })
+    await tx.projectMember.create({
+      data: { id: genId('pmb'), projectId: newProjectId, userId: ownerId, role: 'admin' },
     })
 
     const statusIdMap = new Map<string, string>()

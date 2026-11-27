@@ -1,9 +1,36 @@
 export interface User {
   id: string
   name: string
-  role: string
+  jobTitle: string
   email: string
   avatarColor: string
+}
+
+export interface UserSummary {
+  id: string
+  name: string
+  jobTitle: string
+  avatarColor: string
+}
+
+export interface UserListResponse {
+  items: UserSummary[]
+}
+
+export type MemberRole = 'admin' | 'developer' | 'tester' | 'product'
+
+export interface ProjectMember {
+  id: string
+  projectId: string
+  userId: string
+  role: MemberRole
+  name: string
+  jobTitle: string
+  avatarColor: string
+}
+
+export interface MemberListResponse {
+  items: ProjectMember[]
 }
 
 export type ProjectType = 'web' | 'mobile' | 'desktop' | 'backend' | 'data' | 'tool' | 'ai' | 'other'
@@ -84,6 +111,7 @@ export interface Task {
   priority: TaskPriority
   labels: string[]
   dueDate: string | null
+  assigneeId: string | null
   completedAt: string | null
   createdAt: string
   updatedAt: string
@@ -202,7 +230,7 @@ export interface TimeEntryListResponse {
 }
 
 export type BugSeverity = 'critical' | 'major' | 'normal' | 'minor'
-export type BugStatus = 'open' | 'resolved'
+export type BugStatus = 'open' | 'in_progress' | 'pending_accept' | 'resolved'
 
 export interface Bug {
   id: string
@@ -215,6 +243,8 @@ export interface Bug {
   createdAt: string
   resolvedAt: string | null
   taskId: string | null
+  assigneeId: string | null
+  reporterId: string | null
 }
 
 export interface DevLog {
@@ -251,4 +281,21 @@ export interface Version {
 
 export interface VersionListResponse {
   items: Version[]
+}
+
+export interface Notification {
+  id: string
+  userId: string
+  actorId: string | null
+  type: string
+  title: string
+  content: string
+  link: string
+  readAt: string | null
+  createdAt: string
+}
+
+export interface NotificationListResponse {
+  items: Notification[]
+  unreadCount: number
 }

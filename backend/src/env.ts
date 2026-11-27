@@ -7,7 +7,7 @@ if (missing.length > 0) {
 }
 
 export const env = {
-  port: Number(process.env.PORT ?? 3001),
+  port: Number(process.env.PORT ?? 4001),
   nodeEnv: process.env.NODE_ENV ?? 'development',
   databaseUrl: process.env.DATABASE_URL as string,
   tz: process.env.TZ ?? 'Asia/Shanghai',

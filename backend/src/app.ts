@@ -9,6 +9,8 @@ import { milestonesRouter, phasesRouter } from './routes/roadmap'
 import { docRouter } from './routes/doc'
 import { timeRouter } from './routes/time'
 import { bugRouter } from './routes/bug'
+import { memberRouter } from './routes/member'
+import { notificationRouter } from './routes/notification'
 import { devlogRouter } from './routes/devlog'
 import { uploadRouter, uploadsDir } from './routes/upload'
 import { versionRouter } from './routes/version'
@@ -35,6 +37,8 @@ export function createApp(): express.Express {
   app.use('/api/docs', docRouter)
   app.use('/api/time-entries', timeRouter)
   app.use('/api/bugs', bugRouter)
+  app.use('/api/members', memberRouter)
+  app.use('/api/notifications', notificationRouter)
   app.use('/api/devlogs', devlogRouter)
   app.use('/api/versions', versionRouter)
   app.use('/api/ai', aiRouter)

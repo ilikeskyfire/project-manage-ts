@@ -69,7 +69,7 @@ backend/
 ## 4. 环境变量与命令
 `.env.example`：
 ```
-PORT=3001
+PORT=4001
 DATABASE_URL="file:./dev.db"
 NODE_ENV=development
 TZ=Asia/Shanghai
@@ -77,7 +77,7 @@ TZ=Asia/Shanghai
 `env.ts` 在启动时校验：缺少 `DATABASE_URL` 直接退出并打印中文提示；`NODE_ENV=production` 时关闭 `/api/dev/reset`。
 
 ```bash
-npm run dev -w backend          # tsx watch，3001
+npm run dev -w backend          # tsx watch，4001
 npm run build -w backend        # tsup → dist/
 npm run start -w backend        # node dist/index.js
 npm run typecheck -w backend
@@ -289,16 +289,16 @@ npm run typecheck -w backend
 
 ### 9.4 手动联调
 ```bash
-curl http://localhost:3001/api/me
-curl http://localhost:3001/api/projects
-curl -X POST http://localhost:3001/api/projects -H "Content-Type: application/json" -d '{"name":"测试项目","tagline":"一句话","description":"","logo":null,"cover":"gradient-1","types":["web"],"stacks":["react"],"platforms":["web"]}'
-curl -F "file=@cover.png" http://localhost:3001/api/uploads
-curl -o bugs.csv http://localhost:3001/api/projects/<id>/bugs/export.csv
+curl http://localhost:4001/api/me
+curl http://localhost:4001/api/projects
+curl -X POST http://localhost:4001/api/projects -H "Content-Type: application/json" -d '{"name":"测试项目","tagline":"一句话","description":"","logo":null,"cover":"gradient-1","types":["web"],"stacks":["react"],"platforms":["web"]}'
+curl -F "file=@cover.png" http://localhost:4001/api/uploads
+curl -o bugs.csv http://localhost:4001/api/projects/<id>/bugs/export.csv
 ```
 SQLite 可视化：`npm run db:studio`；重置：`npm run db:reset`。
 
 ## 10. 最终效果（验收口径）
-- `npm run dev:backend` 启动后打印 `API listening on http://localhost:3001`，`GET /api/me` 返回唯一用户，`GET /api/projects` 返回种子项目与统计。
+- `npm run dev:backend` 启动后打印 `API listening on http://localhost:4001`，`GET /api/me` 返回唯一用户，`GET /api/projects` 返回种子项目与统计。
 - 所有接口在无鉴权下可用；正常操作不出现 500，异常均返回统一错误体。
 - 数据落在 `prisma/dev.db`，重启进程后不丢失；`db:reset` 可恢复到种子状态，日期始终相对“今天”。
 - 上传的图片可通过 `/uploads/<file>` 直接访问；CSV 用 Excel 打开中文不乱码。

@@ -43,7 +43,7 @@ export function UserMenu({ user, onProfile, onReset, onLogout }: UserMenuProps) 
         <div className="absolute right-0 top-full z-20 mt-2 w-48 rounded-card border border-line bg-surface shadow-modal">
           <div className="border-b border-line px-4 py-3">
             <div className="text-sm font-medium text-ink">{user.name}</div>
-            <div className="text-xs text-ink-2">{user.role}</div>
+            <div className="text-xs text-ink-2">{user.jobTitle}</div>
           </div>
           <MenuItem label="个人资料" onClick={onProfile} />
           <MenuItem label="重置演示数据" onClick={onReset} />

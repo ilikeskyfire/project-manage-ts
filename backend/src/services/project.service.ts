@@ -56,7 +56,7 @@ export async function getProject(id: string) {
   return toProjectDto(p)
 }
 
-export async function createProject(data: CreateProjectInput) {
+export async function createProject(data: CreateProjectInput, ownerId: string) {
   const id = genId('prj')
   const project = await prisma.$transaction(async (tx) => {
     const p = await tx.project.create({
@@ -70,6 +70,7 @@ export async function createProject(data: CreateProjectInput) {
         types: encodeArray(data.types),
         stacks: encodeArray(data.stacks),
         platforms: encodeArray(data.platforms),
+        ownerId,
       },
     })
     for (let i = 0; i < DEFAULT_STATUSES.length; i++) {
@@ -78,6 +79,9 @@ export async function createProject(data: CreateProjectInput) {
         data: { id: genId('sts'), projectId: id, name: s.name, color: s.color, order: i, isDone: s.isDone },
       })
     }
+    await tx.projectMember.create({
+      data: { id: genId('pmb'), projectId: id, userId: ownerId, role: 'admin' },
+    })
     return p
   })
   return toProjectDto(project)

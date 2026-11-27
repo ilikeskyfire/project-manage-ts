@@ -6,6 +6,7 @@ import { toDate } from './lib/date'
 /** 清空全部业务表（按外键依赖顺序） */
 export async function clearDatabase(): Promise<void> {
   await prisma.$transaction([
+    prisma.notification.deleteMany(),
     prisma.subTask.deleteMany(),
     prisma.phaseItem.deleteMany(),
     prisma.timeEntry.deleteMany(),
@@ -16,6 +17,7 @@ export async function clearDatabase(): Promise<void> {
     prisma.milestone.deleteMany(),
     prisma.phase.deleteMany(),
     prisma.task.deleteMany(),
+    prisma.projectMember.deleteMany(),
     prisma.taskStatus.deleteMany(),
     prisma.version.deleteMany(),
     prisma.project.deleteMany(),
@@ -29,15 +31,17 @@ export async function seedDatabase(): Promise<void> {
 
   await clearDatabase()
 
-  await prisma.user.create({
-    data: {
-      id: f.user.id,
-      name: f.user.name,
-      role: f.user.role,
-      email: f.user.email,
-      avatarColor: f.user.avatarColor,
-    },
-  })
+  for (const u of f.users) {
+    await prisma.user.create({
+      data: {
+        id: u.id,
+        name: u.name,
+        jobTitle: u.jobTitle,
+        email: u.email,
+        avatarColor: u.avatarColor,
+      },
+    })
+  }
 
   for (const p of f.projects) {
     await prisma.project.create({
@@ -51,8 +55,20 @@ export async function seedDatabase(): Promise<void> {
         types: encodeArray(p.types),
         stacks: encodeArray(p.stacks),
         platforms: encodeArray(p.platforms),
+        ownerId: p.ownerId,
         createdAt: new Date(p.createdAt),
         updatedAt: new Date(p.updatedAt),
+      },
+    })
+  }
+
+  for (const m of f.projectMembers) {
+    await prisma.projectMember.create({
+      data: {
+        id: m.id,
+        projectId: m.projectId,
+        userId: m.userId,
+        role: m.role,
       },
     })
   }

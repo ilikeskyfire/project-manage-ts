@@ -10,7 +10,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 export const uploadsDir = resolve(__dirname, '../../uploads')
 mkdirSync(uploadsDir, { recursive: true })
 
-const ALLOWED = new Set(['image/png', 'image/jpeg', 'image/webp'])
+const ALLOWED = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -19,10 +19,10 @@ const upload = multer({
       cb(null, `${randomBytes(8).toString('hex')}${extname(file.originalname).toLowerCase()}`)
     },
   }),
-  limits: { fileSize: 2 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (ALLOWED.has(file.mimetype)) cb(null, true)
-    else cb(new HttpError(400, 'VALIDATION_ERROR', '仅支持 png/jpg/webp 图片'))
+    else cb(new HttpError(400, 'VALIDATION_ERROR', '仅支持 png/jpg/webp/gif 图片'))
   },
 })
 

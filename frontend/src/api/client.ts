@@ -1,3 +1,5 @@
+export const CURRENT_USER_KEY = 'devhub-current-user-id'
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -16,8 +18,10 @@ interface ErrorBody {
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const isForm = init?.body instanceof FormData
+  const currentUserId = localStorage.getItem(CURRENT_USER_KEY)
   const headers: Record<string, string> = {
     ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+    ...(currentUserId ? { 'x-user-id': currentUserId } : {}),
     ...((init?.headers as Record<string, string> | undefined) ?? {}),
   }
 

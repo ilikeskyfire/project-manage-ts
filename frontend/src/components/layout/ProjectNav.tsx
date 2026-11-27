@@ -22,8 +22,8 @@ export function ProjectNav({ projectId }: { projectId: string }) {
           to={`/p/${projectId}/${item.to}`}
           className={({ isActive }) =>
             cn(
-              'rounded-control px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-bg',
-              isActive && 'bg-primary-soft text-primary',
+              'relative rounded-control px-3 py-2 text-sm text-[#a99f94] transition-colors hover:bg-white/5 hover:text-white',
+              isActive && 'bg-primary font-medium text-white',
             )
           }
         >

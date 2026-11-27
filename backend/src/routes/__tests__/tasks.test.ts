@@ -74,7 +74,7 @@ describe('PATCH /api/tasks/:id', () => {
     expect(res.body.completedAt).toBeNull()
   })
 
-  it('任务移到已完成列时联动关联 Bug 标记解决', async () => {
+  it('任务移到已完成列时联动关联 Bug 变为待验收', async () => {
     const bugRes = await request(app).post('/api/projects/prj_1/bugs').send({ title: '联动 bug', severity: 'major' })
     const doneStatus = await prisma.taskStatus.findFirstOrThrow({
       where: { projectId: 'prj_1', isDone: true },
@@ -85,8 +85,8 @@ describe('PATCH /api/tasks/:id', () => {
     expect(res.status).toBe(200)
 
     const bug = await prisma.bug.findUniqueOrThrow({ where: { id: bugRes.body.id } })
-    expect(bug.status).toBe('resolved')
-    expect(bug.resolvedAt).not.toBeNull()
+    expect(bug.status).toBe('pending_accept')
+    expect(bug.resolvedAt).toBeNull()
   })
 })
 

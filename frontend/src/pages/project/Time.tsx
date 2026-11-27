@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { useCreateTimeEntry, useDeleteTimeEntry, useTimeEntries } from '../../hooks/useTime'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 
 function format(sec: number): string {
   const h = Math.floor(sec / 3600)
@@ -16,6 +17,7 @@ export default function Time() {
   const createEntry = useCreateTimeEntry(projectId!)
   const deleteEntry = useDeleteTimeEntry(projectId!)
 
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const [date, setDate] = useState(dayjs().format('YYYY-MM-DD'))
@@ -51,11 +53,11 @@ export default function Time() {
     <div>
       <h1 className="text-[26px] font-semibold text-ink">工时</h1>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-          <div className="text-xs text-ink-3">计时器</div>
-          <div className="mt-2 text-4xl font-semibold text-ink">{format(seconds)}</div>
-          <div className="mt-4 flex gap-2">
+      <div className="mt-6 grid grid-cols-1 gap-8 border-b border-line pb-6 lg:grid-cols-2">
+        <section>
+          <h2 className="text-sm font-semibold text-ink">计时器</h2>
+          <div className="mt-3 text-4xl font-semibold text-ink">{format(seconds)}</div>
+          <div className="mt-3 flex gap-2">
             {!running ? (
               <button type="button" onClick={() => setRunning(true)} className="rounded-control bg-primary px-4 py-2 text-sm text-white hover:bg-primary-hover">
                 开始
@@ -66,10 +68,10 @@ export default function Time() {
               </button>
             )}
           </div>
-        </div>
+        </section>
 
-        <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-          <div className="text-xs text-ink-3">补记一条</div>
+        <section>
+          <h2 className="text-sm font-semibold text-ink">补记一条</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-control border border-line px-3 py-2 text-sm" />
             <input type="number" step="0.5" min="0.1" max="24" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="小时" className="rounded-control border border-line px-3 py-2 text-sm" />
@@ -78,31 +80,43 @@ export default function Time() {
               保存
             </button>
           </div>
-        </div>
+        </section>
       </div>
 
-      <div className="mt-6 rounded-card border border-line bg-surface p-5 shadow-card">
+      <section className="mt-6">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-ink">记录</span>
+          <h2 className="text-sm font-semibold text-ink">记录</h2>
           <span className="text-sm text-ink-2">合计 {weekTotal.toFixed(1)} 小时</span>
         </div>
-        <div className="mt-3 space-y-1">
+        <div className="mt-1">
           {entries.length === 0 ? (
-            <div className="text-sm text-ink-3">暂无工时记录</div>
+            <div className="py-2 text-sm text-ink-3">暂无工时记录</div>
           ) : (
             entries.map((e) => (
-              <div key={e.id} className="flex items-center justify-between border-b border-line py-2 text-sm">
+              <div key={e.id} className="flex items-center justify-between border-b border-line py-2.5 text-sm">
                 <span className="text-ink-2">{dayjs(e.date).format('M月D日')}</span>
                 <span className="flex-1 truncate px-3 text-ink">{e.note || '—'}</span>
                 <span className="text-ink">{e.hours}h</span>
-                <button type="button" onClick={() => deleteEntry.mutate(e.id)} className="ml-3 text-xs text-ink-3 hover:text-critical">
+                <button type="button" onClick={() => setConfirmDelete(e.id)} className="ml-3 text-xs text-ink-3 hover:text-critical">
                   删除
                 </button>
               </div>
             ))
           )}
         </div>
-      </div>
+      </section>
+
+      <ConfirmDialog
+        open={!!confirmDelete}
+        title="删除工时记录"
+        description="确定删除这条工时记录？"
+        confirmLabel="删除"
+        onConfirm={() => {
+          if (confirmDelete) deleteEntry.mutate(confirmDelete)
+          setConfirmDelete(null)
+        }}
+        onCancel={() => setConfirmDelete(null)}
+      />
     </div>
   )
 }

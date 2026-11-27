@@ -67,7 +67,7 @@ cp backend/.env.example backend/.env
 npm run dev
 ```
 
-启动后：前端 http://localhost:5173 ，后端 http://localhost:3001 。
+启动后：前端 http://localhost:5173 ，后端 http://localhost:4001 。
 
 ### 数据库
 
@@ -92,7 +92,7 @@ npm run build        # 构建前后端产物
 
 | 变量 | 说明 |
 | --- | --- |
-| `PORT` | 后端服务端口，默认 3001 |
+| `PORT` | 后端服务端口，默认 4001 |
 | `DATABASE_URL` | SQLite 数据库文件，如 `file:./dev.db` |
 | `NODE_ENV` | `development` / `production` / `test` |
 | `TZ` | 时区，默认 `Asia/Shanghai` |

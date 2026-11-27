@@ -1,6 +1,10 @@
 import { Router } from 'express'
 import { asyncHandler } from '../middleware/asyncHandler'
+import { getRequestUserId, projectIdFromParams, requirePermission } from '../middleware/auth'
 import { validate } from '../middleware/validate'
+import { PERMISSIONS } from '../lib/permissions'
+import { createMemberSchema } from '../schemas/member'
+import * as memberService from '../services/member.service'
 import { createProjectSchema, importProjectSchema, updateProjectSchema } from '../schemas/project'
 import { createStatusSchema, createTaskSchema } from '../schemas/task'
 import { createMilestoneSchema, createPhaseSchema } from '../schemas/roadmap'
@@ -17,6 +21,7 @@ import * as projectService from '../services/project.service'
 import * as backupService from '../services/backup.service'
 import * as taskService from '../services/task.service'
 import { getOverview } from '../services/overview.service'
+import { searchProject } from '../services/search.service'
 
 export const projectsRouter = Router()
 
@@ -31,7 +36,7 @@ projectsRouter.post(
   '/',
   validate({ body: createProjectSchema }),
   asyncHandler(async (req, res) => {
-    const project = await projectService.createProject(req.body)
+    const project = await projectService.createProject(req.body, getRequestUserId(req))
     res.status(201).json(project)
   }),
 )
@@ -41,7 +46,7 @@ projectsRouter.post(
   '/import',
   validate({ body: importProjectSchema }),
   asyncHandler(async (req, res) => {
-    const project = await backupService.importProject(req.body as backupService.ExportData)
+    const project = await backupService.importProject(req.body as backupService.ExportData, getRequestUserId(req))
     res.status(201).json(project)
   }),
 )
@@ -50,6 +55,15 @@ projectsRouter.get(
   '/:id/overview',
   asyncHandler(async (req, res) => {
     res.json(await getOverview(String(req.params.id)))
+  }),
+)
+
+projectsRouter.get(
+  '/:id/search',
+  requirePermission(PERMISSIONS.PROJECT_VIEW, projectIdFromParams),
+  asyncHandler(async (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''
+    res.json(await searchProject(String(req.params.id), q))
   }),
 )
 
@@ -63,6 +77,7 @@ projectsRouter.get(
 projectsRouter.post(
   '/:id/tasks',
   validate({ body: createTaskSchema }),
+  requirePermission(PERMISSIONS.TASK_MANAGE, projectIdFromParams),
   asyncHandler(async (req, res) => {
     const task = await taskService.createTask(String(req.params.id), req.body)
     res.status(201).json(task)
@@ -86,6 +101,22 @@ projectsRouter.post(
 )
 
 projectsRouter.get(
+  '/:id/members',
+  asyncHandler(async (req, res) => {
+    res.json(await memberService.listMembers(String(req.params.id)))
+  }),
+)
+
+projectsRouter.post(
+  '/:id/members',
+  validate({ body: createMemberSchema }),
+  requirePermission(PERMISSIONS.MEMBER_MANAGE, projectIdFromParams),
+  asyncHandler(async (req, res) => {
+    res.status(201).json(await memberService.addMember(String(req.params.id), req.body))
+  }),
+)
+
+projectsRouter.get(
   '/:id/phases',
   asyncHandler(async (req, res) => {
     res.json(await roadmapService.listPhases(String(req.params.id)))
@@ -95,6 +126,7 @@ projectsRouter.get(
 projectsRouter.post(
   '/:id/phases',
   validate({ body: createPhaseSchema }),
+  requirePermission(PERMISSIONS.PHASE_MANAGE, projectIdFromParams),
   asyncHandler(async (req, res) => {
     const phase = await roadmapService.createPhase(String(req.params.id), req.body)
     res.status(201).json(phase)
@@ -111,6 +143,7 @@ projectsRouter.get(
 projectsRouter.post(
   '/:id/milestones',
   validate({ body: createMilestoneSchema }),
+  requirePermission(PERMISSIONS.MILESTONE_MANAGE, projectIdFromParams),
   asyncHandler(async (req, res) => {
     const milestone = await roadmapService.createMilestone(String(req.params.id), req.body)
     res.status(201).json(milestone)
@@ -169,11 +202,22 @@ projectsRouter.get(
   }),
 )
 
+projectsRouter.get(
+  '/:id/bugs/export.xlsx',
+  asyncHandler(async (req, res) => {
+    const buf = await bugService.exportBugsExcel(String(req.params.id))
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    res.setHeader('Content-Disposition', `attachment; filename="bugs-${String(req.params.id)}.xlsx"`)
+    res.send(buf)
+  }),
+)
+
 projectsRouter.post(
   '/:id/bugs',
   validate({ body: createBugSchema }),
+  requirePermission(PERMISSIONS.BUG_CREATE, projectIdFromParams),
   asyncHandler(async (req, res) => {
-    const bug = await bugService.createBug(String(req.params.id), req.body)
+    const bug = await bugService.createBug(String(req.params.id), req.body, getRequestUserId(req))
     res.status(201).json(bug)
   }),
 )
@@ -221,6 +265,7 @@ projectsRouter.get(
 projectsRouter.patch(
   '/:id',
   validate({ body: updateProjectSchema }),
+  requirePermission(PERMISSIONS.PROJECT_MANAGE, projectIdFromParams),
   asyncHandler(async (req, res) => {
     res.json(await projectService.updateProject(String(req.params.id), req.body))
   }),
@@ -228,6 +273,7 @@ projectsRouter.patch(
 
 projectsRouter.delete(
   '/:id',
+  requirePermission(PERMISSIONS.PROJECT_MANAGE, projectIdFromParams),
   asyncHandler(async (req, res) => {
     await projectService.deleteProject(String(req.params.id))
     res.status(204).end()

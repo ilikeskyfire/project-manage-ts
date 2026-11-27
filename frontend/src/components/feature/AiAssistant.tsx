@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { cn } from '../../lib/cn'
 import { QUICK_PROMPTS, SYSTEM_PROMPT } from '../../lib/aiPrompt'
-import { sendChat } from '../../api/ai'
+import { streamChat } from '../../api/ai'
 import { useOverview } from '../../hooks/useOverview'
 import { useTasks } from '../../hooks/useTasks'
 import { useBugs } from '../../hooks/useBugs'
@@ -95,8 +95,16 @@ export function AiAssistant({
         ...(context ? [{ role: 'system' as const, content: `以下是当前项目的真实数据，请严格基于这些数据作答，不要编造：\n${context}` }] : []),
       ]
 
-      const { reply } = await sendChat([...systemMessages, ...history, { role: 'user', content: text }])
-      setMessages((m) => [...m, { role: 'ai', text: reply }])
+      let acc = ''
+      setMessages((m) => [...m, { role: 'ai', text: '' }])
+      await streamChat([...systemMessages, ...history, { role: 'user', content: text }], (delta) => {
+        acc += delta
+        setMessages((m) => {
+          const copy = [...m]
+          copy[copy.length - 1] = { role: 'ai', text: acc }
+          return copy
+        })
+      })
     } catch (e) {
       setMessages((m) => [...m, { role: 'ai', text: e instanceof Error ? e.message : 'AI 调用失败' }])
     } finally {
@@ -134,29 +142,34 @@ export function AiAssistant({
         {messages.length === 0 && (
           <div className="text-xs text-ink-3">问我项目相关的问题，或点击下方快捷指令。</div>
         )}
-        {messages.map((m, i) => (
-          <div key={i} className={m.role === 'user' ? 'text-right' : 'text-left'}>
-            {m.role === 'user' ? (
-              <div className="inline-block max-w-[85%] whitespace-pre-wrap rounded-control bg-primary px-3 py-2 text-left text-sm text-white">
-                {m.text}
-              </div>
-            ) : (
-              <div className="relative inline-block max-w-full">
-                <div className="prose max-w-full rounded-control bg-bg px-3 py-2 pr-14 text-sm text-ink">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
+        {messages.map((m, i) => {
+          const isStreaming = loading && i === messages.length - 1 && m.role === 'ai'
+          return (
+            <div key={i} className={m.role === 'user' ? 'text-right' : 'text-left'}>
+              {m.role === 'user' ? (
+                <div className="inline-block max-w-[85%] whitespace-pre-wrap rounded-control bg-primary px-3 py-2 text-left text-sm text-white">
+                  {m.text}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => navigator.clipboard.writeText(m.text)}
-                  title="复制 Markdown 源码"
-                  className="absolute right-2 top-2 rounded-control border border-line bg-surface px-2 py-0.5 text-xs text-ink-2 hover:bg-bg"
-                >
-                  复制
-                </button>
-              </div>
-            )}
-          </div>
-        ))}
+              ) : (
+                <div className="relative inline-block max-w-full">
+                  <div className={cn('prose max-w-full rounded-control bg-bg px-3 py-2 text-sm text-ink', !isStreaming && 'pr-14')}>
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.text}</ReactMarkdown>
+                  </div>
+                  {!isStreaming && (
+                    <button
+                      type="button"
+                      onClick={() => navigator.clipboard.writeText(m.text)}
+                      title="复制 Markdown 源码"
+                      className="absolute right-2 top-2 rounded-control border border-line bg-surface px-2 py-0.5 text-xs text-ink-2 hover:bg-bg"
+                    >
+                      复制
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )
+        })}
         {loading && <div className="text-xs text-ink-3">思考中…</div>}
       </div>
 

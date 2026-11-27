@@ -14,7 +14,7 @@ function read<T>(name: string): T {
 export interface SeedUser {
   id: string
   name: string
-  role: string
+  jobTitle: string
   email: string
   avatarColor: string
 }
@@ -29,8 +29,16 @@ export interface SeedProject {
   types: string[]
   stacks: string[]
   platforms: string[]
+  ownerId: string
   createdAt: string
   updatedAt: string
+}
+
+export interface SeedProjectMember {
+  id: string
+  projectId: string
+  userId: string
+  role: string
 }
 
 export interface SeedSubTask {
@@ -142,8 +150,9 @@ export interface SeedVersion {
 }
 
 export interface SeedData {
-  user: SeedUser
+  users: SeedUser[]
   projects: SeedProject[]
+  projectMembers: SeedProjectMember[]
   taskStatuses: { id: string; projectId: string; name: string; color: string; order: number; isDone: boolean }[]
   tasks: SeedTask[]
   phases: SeedPhase[]
@@ -158,8 +167,9 @@ export interface SeedData {
 
 export function readFixtures(): SeedData {
   return {
-    user: read<SeedUser>('user.json'),
+    users: read<SeedUser[]>('user.json'),
     projects: read<SeedProject[]>('projects.json'),
+    projectMembers: read<SeedProjectMember[]>('project-members.json'),
     taskStatuses: read<SeedData['taskStatuses']>('task-statuses.json'),
     tasks: read<SeedTask[]>('tasks.json'),
     phases: read<SeedPhase[]>('phases.json'),

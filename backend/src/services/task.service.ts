@@ -3,6 +3,7 @@ import { prisma } from '../prisma'
 import { decodeArray, encodeArray } from '../lib/json'
 import { genId } from '../lib/id'
 import { HttpError } from '../middleware/errorHandler'
+import { createNotification } from './notification.service'
 import type { CreateStatusInput, CreateTaskInput, UpdateStatusInput, UpdateTaskInput } from '../schemas/task'
 
 type TaskWithSubtasks = Task & { subtasks: { id: string; title: string; done: boolean; order: number }[] }
@@ -17,6 +18,7 @@ function toTaskDto(t: TaskWithSubtasks) {
     priority: t.priority,
     labels: decodeArray(t.labels),
     dueDate: t.dueDate,
+    assigneeId: t.assigneeId,
     completedAt: t.completedAt,
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,
@@ -58,6 +60,7 @@ export async function createTask(projectId: string, data: CreateTaskInput) {
         priority: data.priority ?? 'medium',
         labels: encodeArray(data.labels ?? []),
         dueDate: data.dueDate ? new Date(data.dueDate) : null,
+        assigneeId: data.assigneeId ?? null,
         subtasks: {
           create: (data.subtasks ?? []).map((s, i) => ({ id: genId('sub'), title: s.title, done: s.done, order: i })),
         },
@@ -79,6 +82,9 @@ export async function updateTask(id: string, data: UpdateTaskInput) {
   const existing = await prisma.task.findUnique({ where: { id } })
   if (!existing) throw new HttpError(404, 'NOT_FOUND', '任务不存在')
 
+  let notifyReporterId: string | null = null
+  let bugTitle = ''
+
   await prisma.$transaction(async (tx) => {
     let completedAt: Date | null | undefined
     let isDone: boolean | undefined
@@ -98,6 +104,7 @@ export async function updateTask(id: string, data: UpdateTaskInput) {
         ...(data.priority !== undefined ? { priority: data.priority } : {}),
         ...(data.labels !== undefined ? { labels: encodeArray(data.labels) } : {}),
         ...(data.dueDate !== undefined ? { dueDate: data.dueDate ? new Date(data.dueDate) : null } : {}),
+        ...(data.assigneeId !== undefined ? { assigneeId: data.assigneeId } : {}),
         ...(completedAt !== undefined ? { completedAt } : {}),
       },
     })
@@ -105,7 +112,9 @@ export async function updateTask(id: string, data: UpdateTaskInput) {
     if (isDone) {
       const linkedBug = await tx.bug.findUnique({ where: { taskId: id } })
       if (linkedBug) {
-        await tx.bug.update({ where: { id: linkedBug.id }, data: { status: 'resolved', resolvedAt: new Date() } })
+        await tx.bug.update({ where: { id: linkedBug.id }, data: { status: 'pending_accept' } })
+        notifyReporterId = linkedBug.reporterId
+        bugTitle = linkedBug.title
       }
     }
 
@@ -117,6 +126,16 @@ export async function updateTask(id: string, data: UpdateTaskInput) {
       }
     }
   })
+
+  if (notifyReporterId) {
+    await createNotification({
+      userId: notifyReporterId,
+      type: 'bug.pending_accept',
+      title: 'Bug 待验收',
+      content: bugTitle,
+      link: `/p/${existing.projectId}/bugs`,
+    })
+  }
 
   return getTask(id)
 }

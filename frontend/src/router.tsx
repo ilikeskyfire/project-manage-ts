@@ -11,6 +11,8 @@ const Calendar = lazy(() => import('./pages/project/Calendar'))
 const Time = lazy(() => import('./pages/project/Time'))
 const Docs = lazy(() => import('./pages/project/Docs'))
 const Bugs = lazy(() => import('./pages/project/Bugs'))
+const BugNew = lazy(() => import('./pages/project/BugNew'))
+const BugDetail = lazy(() => import('./pages/project/BugDetail'))
 const Devlogs = lazy(() => import('./pages/project/Devlogs'))
 
 export const router = createBrowserRouter([
@@ -28,6 +30,8 @@ export const router = createBrowserRouter([
       { path: 'time', element: <Time /> },
       { path: 'docs', element: <Docs /> },
       { path: 'bugs', element: <Bugs /> },
+      { path: 'bugs/new', element: <BugNew /> },
+      { path: 'bugs/:bugId', element: <BugDetail /> },
       { path: 'devlogs', element: <Devlogs /> },
     ],
   },

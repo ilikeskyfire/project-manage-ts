@@ -39,7 +39,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   if (err instanceof Error && err.name === 'MulterError') {
     const tooLarge = (err as Error & { code?: string }).code === 'LIMIT_FILE_SIZE'
     res.status(tooLarge ? 413 : 400).json({
-      error: { code: tooLarge ? 'PAYLOAD_TOO_LARGE' : 'VALIDATION_ERROR', message: tooLarge ? '文件超过 2MB 限制' : '上传失败' },
+      error: { code: tooLarge ? 'PAYLOAD_TOO_LARGE' : 'VALIDATION_ERROR', message: tooLarge ? '文件超过 5MB 限制' : '上传失败' },
     })
     return
   }

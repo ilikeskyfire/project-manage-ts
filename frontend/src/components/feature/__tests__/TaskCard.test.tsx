@@ -12,6 +12,7 @@ const baseTask: Task = {
   priority: 'high',
   labels: ['前端'],
   dueDate: '2026-11-28',
+  assigneeId: null,
   completedAt: null,
   createdAt: '',
   updatedAt: '',

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import dayjs from 'dayjs'
 import { cn } from '../../lib/cn'
+import { hasPermission } from '../../lib/constants'
+import { useMyRole } from '../../hooks/useMembers'
 import {
   useCreateMilestone,
   useCreatePhase,
@@ -74,6 +76,7 @@ function PhaseCard({
 
 export default function Roadmap() {
   const { projectId } = useParams()
+  const role = useMyRole(projectId!)
   const phases = usePhases(projectId!).data?.items ?? []
   const milestones = useMilestones(projectId!).data?.items ?? []
   const updatePhase = useUpdatePhase(projectId!)
@@ -140,9 +143,11 @@ export default function Roadmap() {
       <div className="mt-6">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-ink">阶段</h2>
-          <button type="button" onClick={() => setShowPhaseForm((v) => !v)} className="text-sm text-primary">
-            + 添加阶段
-          </button>
+          {hasPermission(role, 'phase.manage') && (
+            <button type="button" onClick={() => setShowPhaseForm((v) => !v)} className="text-sm text-primary">
+              + 添加阶段
+            </button>
+          )}
         </div>
 
         {showPhaseForm && (
@@ -168,9 +173,11 @@ export default function Roadmap() {
       <div className="mt-8">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-ink">里程碑</h2>
-          <button type="button" onClick={() => setShowMilestoneForm((v) => !v)} className="text-sm text-primary">
-            + 添加里程碑
-          </button>
+          {hasPermission(role, 'milestone.manage') && (
+            <button type="button" onClick={() => setShowMilestoneForm((v) => !v)} className="text-sm text-primary">
+              + 添加里程碑
+            </button>
+          )}
         </div>
 
         {showMilestoneForm && (

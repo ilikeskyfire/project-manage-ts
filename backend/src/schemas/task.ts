@@ -8,6 +8,7 @@ export const createTaskSchema = z
     priority: z.enum(['low', 'medium', 'high']).default('medium'),
     labels: z.array(z.string()).default([]),
     dueDate: z.string().nullable().optional(),
+    assigneeId: z.string().nullable().optional(),
     subtasks: z.array(z.object({ title: z.string().trim().min(1), done: z.boolean().default(false) })).default([]),
   })
   .strict()
